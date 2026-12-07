@@ -75,13 +75,19 @@ if uploaded:
         st.success("No high-risk pattern detected by configured checks. This is not proof of complete sanitization.")
     t1, t2, t3 = st.tabs(["Findings", "Metadata", "Redaction verification"])
     with t1:
-        st.dataframe(result["findings"], use_container_width=True, hide_index=True) if result["findings"] else st.info("No configured sensitive-data patterns detected in extractable text.")
+        if result["findings"]:
+            st.dataframe(result["findings"], use_container_width=True, hide_index=True)
+        else:
+            st.info("No configured sensitive-data patterns detected in extractable text.")
     with t2:
         st.json(result["metadata"])
         st.caption("Metadata can disclose document history or authoring details.")
     with t3:
         st.markdown("**Important:** a black rectangle is only a visual overlay unless underlying content is removed.")
-        st.dataframe(result["redaction_checks"], use_container_width=True, hide_index=True) if result["redaction_checks"] else st.info("No likely text-under-overlay cases detected by this geometric heuristic.")
+        if result["redaction_checks"]:
+            st.dataframe(result["redaction_checks"], use_container_width=True, hide_index=True)
+        else:
+            st.info("No likely text-under-overlay cases detected by this geometric heuristic.")
         st.caption("This heuristic can produce false positives and false negatives.")
     report = build_report(uploaded.name, result)
     st.download_button("↓ Download JSON privacy report", json.dumps(report, indent=2, ensure_ascii=False),
